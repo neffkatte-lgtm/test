@@ -1,0 +1,29 @@
+(function()
+{
+    addEventListener("click", function(event) {
+        applyFilters();
+    });
+    //applyFilters();
+})();
+
+function applyFilters(){
+    let rows = Api.GetActiveSheet().GetRange("I17:I59");
+    Api.GetActiveSheet().GetRows("17:59").SetHidden(true)
+    let filterE6Value = Api.GetActiveSheet().GetRange("E6").GetValue()
+    let filterE14Value = Api.GetActiveSheet().GetRange("E14").GetValue()
+    let rowByFilterE6Value = getRowsByFilter("I17:I59",filterE6Value)
+    let rowByFilterE14Value = getRowsByFilter("J17:J59",filterE14Value)
+    rows.ForEach(function(row){
+        let hidden = rowByFilterE6Value[row.GetRow()] && rowByFilterE14Value[row.GetRow()] ? false : true
+        Api.GetActiveSheet().GetRows(row.GetRow()).SetHidden(Boolean(hidden))
+    })
+}
+
+function getRowsByFilter(range,filterValue){
+    let rows = []
+    Api.GetActiveSheet().GetRange(range).ForEach( function(cell,index){
+        let values = cell.GetValue().split(';').map((item) => item.trim())
+        rows[cell.GetRow()] = values.includes(filterValue.trim())
+    })
+    return rows
+}
